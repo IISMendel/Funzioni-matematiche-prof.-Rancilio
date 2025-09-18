@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Funzioni Matematiche – WebApp per Quarte/Quinte Tecnico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@13.0.2/lib/browser/math.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  :root{
+    --bg:#0b1220;--card:#131c2e;--text:#e9eef8;--muted:#b8c4e0;--accent:#35bb7a;--accent-2:#7aa6ff;--warn:#ffcc66;--danger:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;color:var(--text);background:linear-gradient(180deg,#0b1220 0%, #0e1627 100%);}
+  a{color:var(--accent-2);text-decoration:none}
+  .app{display:grid;grid-template-columns:280px 1fr;gap:16px;min-height:100vh}
+  .sidebar{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:18px;background:rgba(19,28,46,.6);backdrop-filter:blur(6px);border-right:1px solid #1f2a44}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#27a36a);display:grid;place-items:center;font-weight:800;color:#04120b}
+  .brand h1{font-size:16px;margin:0}
+  .nav{display:grid;gap:8px}
+  .nav button{all:unset;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid #1f2a44}
+  .nav button.active{background:linear-gradient(135deg,#19233a,#141d33);color:var(--text);border-color:#2b3a5f}
+  .nav .group-title{margin-top:10px;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#90a2c7}
+  .main{padding:24px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+  .pill{display:flex;align-items:center;gap:8px;background:#121a2c;border:1px solid #1f2a44;padding:8px 10px;border-radius:999px}
+  .switch{width:44px;height:24px;background:#1d2842;border-radius:999px;position:relative;cursor:pointer;border:1px solid #2a3b63}
+  .switch::after{content:"";width:18px;height:18px;background:#e9eef8;position:absolute;top:50%;transform:translateY(-50%);left:3px;border-radius:50%;transition:all .2s}
+  .switch.on{background:var(--accent)}
+  .switch.on::after{left:23px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{grid-column:span 12;background:var(--card);border:1px solid #1f2a44;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .card h2{margin:0 0 8px 0;font-size:20px}
+  .card p{color:var(--muted);line-height:1.6}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #2a3b63;color:#c6d3f3;background:#10172b}
+  .btn{all:unset;background:linear-gradient(135deg,var(--accent),#27a36a);color:#032413;padding:10px 14px;font-weight:800;border-radius:12px;cursor:pointer}
+  .btn-outline{all:unset;color:var(--text);padding:10px 14px;border-radius:12px;border:1px solid #2a3b63;cursor:pointer}
+  .kpi{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:12px;margin-top:8px}
+  .kpi .item{background:#10172b;border:1px solid #223154;border-radius:12px;padding:10px}
+  .kpi .label{color:#90a2c7;font-size:12px}
+  .kpi .value{font-size:18px;font-weight:800}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .hint{font-size:13px;color:#9fb0d6}
+  .hr{height:1px;background:linear-gradient(90deg,#1f2a44,#2a3b63);margin:14px 0}
+  .ok{color:#11d28d}.no{color:#ff8888}
+  .quiz{display:grid;gap:10px}
+  .q{background:#0f1830;border:1px dashed #28406f;border-radius:12px;padding:12px}
+  .q .q-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .q .ans{margin-top:8px;display:none}
+  .q.show .ans{display:block}
+  .mini{font-size:12px;color:#9db2e4}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:6px 10px;border:1px solid #2a3b63;border-radius:999px;background:#10172b;color:#c6d3f3;font-size:12px}
+  .chip-btn{padding:6px 10px;border:1px solid #2a3b63;border-radius:999px;background:#10172b;color:#c6d3f3;font-size:12px;cursor:pointer}
+  .footer{margin-top:24px;font-size:12px;color:#9db2e4;text-align:center}
+  @media (max-width:980px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">ƒ</div>
+      <div>
+        <h1>Funzioni – Toolkit</h1>
+        <div class="mini">Quarte & Quinte · Tecnico</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="group-title">Sezioni</div>
+      <button class="active" data-tab="intro">1 · Definizioni & Rappresentazioni</button>
+      <button data-tab="tipi">2 · Tipi di funzioni</button>
+      <button data-tab="grafico">3 · Grafico interattivo</button>
+      <button data-tab="trasformazioni">4 · Trasformazioni</button>
+      <button data-tab="comp-inv">5 · Composizione & Inversa</button>
+      <button data-tab="proprieta">6 · Proprietà (dominio, pari/dispari, monotonia)</button>
+      <button data-tab="applicazioni">7 · Applicazioni in ambito agrario</button>
+      <button data-tab="quiz">8 · Esercizi & Quiz</button>
+      <button data-tab="risorse">9 · Risorse utili</button>
+      <div class="group-title">Strumenti</div>
+      <button data-tab="glossario">Glossario</button>
+      <button data-tab="note">Note per DSA/BES</button>
+      <div class="group-title">Navigazione</div>
+      <button id="homeBtn">🏠 Torna alla pagina principale</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="pill"><strong>Dimensione testo</strong>
+        <input id="fontRange" type="range" min="15" max="20" value="16" step="1" style="accent-color:var(--accent)">
+      </div>
+      <div class="pill"><strong>Alta leggibilità</strong>
+        <div id="readSwitch" class="switch" title="Attiva interlinea ampia e spaziatura"></div>
+      </div>
+      <div class="pill"><strong>Tema</strong>
+        <button class="btn-outline" id="themeBtn">Dark</button>
+      </div>
+      <div class="pill"><strong>Stampabile</strong>
+        <button class="btn-outline" id="printBtn">Crea versione PDF</button>
+      </div>
+    </div>
+
+    <!-- INTRO -->
+    <div class="grid" id="tab-intro">
+      <section class="card">
+        <h2>Che cos'è una <span class="badge">Funzione</span>?</h2>
+        <p>Una <strong>funzione</strong> \( f: D \to R \) associa a <em>ogni</em> elemento del <strong>dominio</strong> \(D\) <em>uno e un solo</em> elemento del <strong>codominio</strong> \(R\). Se una relazione non rispetta l'unicità dell'uscita, non è una funzione.</p>
+        <div class="two-col">
+          <div>
+            <h3>Relazione vs Funzione</h3>
+            <ul>
+              <li><span class="ok">✓</span> Funzione: ad ogni \(x\) corrisponde un solo \(y\).</li>
+              <li><span class="no">✗</span> Non funzione: esistono \(x\) con più \(y\) (test della retta verticale fallito).</li>
+            </ul>
+            <div class="hr"></div>
+            <p><strong>Rappresentazioni</strong>: tabella di coppie \((x,y)\), grafico cartesiano, formula algebrica, diagramma a frecce, descrizione verbale.</p>
+          </div>
+          <div>
+            <h3>Esempi base</h3>
+            <ul>
+              <li>Lineare: \(f(x)=mx+q\)</li>
+              <li>Quadratica: \(f(x)=ax^2+bx+c\)</li>
+              <li>Razionale: \(f(x)=\tfrac{1}{x}\) (dominio: \(x\neq 0\))</li>
+              <li>Valore assoluto: \(f(x)=|x|\)</li>
+              <li>Esponenziale/Logaritmica</li>
+            </ul>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="item"><div class="label">Dominio</div><div class="value">insieme delle x</div></div>
+          <div class="item"><div class="label">Immagine</div><div class="value">insieme dei valori y</div></div>
+          <div class="item"><div class="label">Codominio</div><div class="value">spazio di arrivo</div></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Test della retta verticale</h2>
+        <p>Un grafico rappresenta una funzione se <em>qualsiasi</em> retta verticale lo interseca al più una volta.</p>
+        <div id="verticalTest" style="height:280px"></div>
+        <div class="hint">Trascina il cursore per spostare la retta. Se interseca in due punti, non è funzione.</div>
+      </section>
+    </div>
+
+    <!-- TIPI -->
+    <div class="grid" id="tab-tipi" style="display:none">
+      <section class="card">
+        <h2>Panoramica tipi di funzioni</h2>
+        <div class="chips">
+          <button class="chip-btn" data-fn="x">Lineari</button>
+          <button class="chip-btn" data-fn="x^2">Quadratiche</button>
+          <button class="chip-btn" data-fn="x^3-3*x">Polinomiali</button>
+          <button class="chip-btn" data-fn="(x^2-1)/(x-1)">Razionali</button>
+          <button class="chip-btn" data-fn="2^x">Esponenziali</button>
+          <button class="chip-btn" data-fn="log(x)">Logaritmiche</button>
+          <button class="chip-btn" data-fn="abs(x)">Valore assoluto</button>
+          <button class="chip-btn" data-fn="x<0 ? x+2 : x^2">A tratti</button>
+        </div>
+        <div class="hr"></div>
+        <div class="two-col">
+          <div>
+            <h3>Forme notevoli</h3>
+            <ul>
+              <li>Retta: \(y=mx+q\) – pendenza \(m\), intercetta \(q\)</li>
+              <li>Parabola: \(y=ax^2+bx+c\); vertice \(\left(-\tfrac{b}{2a},\; \tfrac{4ac-b^2}{4a}\right)\)</li>
+              <li>Esponenziale: \(y=a^x\) con \(a>0, a\neq 1\)</li>
+              <li>Logaritmo: \(y=\log_a x\) (dominio \(x>0\))</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Funzioni a tratti</h3>
+            <p>Esempio: \(f(x)=\begin{cases} x+2 & x<0 \\ x^2 & x\ge 0 \end{cases}\). Valuta <em>separatamente</em> dominio, continuità, monotonia.</p>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Esempi lavorati</h2>
+        <ol>
+          <li><strong>Intersezione con gli assi</strong> (parabola). Risolvi \(ax^2+bx+c=0\) per gli zeri (asse x); l'intercetta y è \(f(0)=c\).</li>
+          <li><strong>Dominio razionale</strong>: \(f(x)=\dfrac{2x-3}{x^2-1}\) ⇒ vieta \(x=\pm1\).</li>
+          <li><strong>Equazioni esponenziali</strong>: \(3\cdot 2^{x-1}=12\) ⇒ \(2^{x-1}=4=2^2\) ⇒ \(x-1=2\) ⇒ \(x=3\).</li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- GRAFICO -->
+    <div class="grid" id="tab-grafico" style="display:none">
+      <section class="card">
+        <h2>Grafico interattivo & Plotter</h2>
+        <p>Inserisci \(f(x)\) sotto. Puoi usare <code>sin, cos, tan, abs, log, exp, sqrt, ^, *</code>.</p>
+        <div class="two-col">
+          <div>
+            <label>f(x) = <input id="fxInput" type="text" value="sin(x)" style="width:70%;padding:8px;border-radius:8px;border:1px solid #2a3b63;background:#0f1830;color:var(--text)"></label>
+            <div class="chips" style="margin-top:8px">
+              <button class="btn-outline" data-sample="x">x</button>
+              <button class="btn-outline" data-sample="x^2">x^2</button>
+              <button class="btn-outline" data-sample="sin(x)">sin(x)</button>
+              <button class="btn-outline" data-sample="abs(x)">|x|</button>
+              <button class="btn-outline" data-sample="log(x)">log(x)</button>
+            </div>
+            <div class="hr"></div>
+            <div class="two-col">
+              <div>
+                <label>Intervallo x: <input id="xmin" type="number" value="-10" style="width:80px"> … <input id="xmax" type="number" value="10" style="width:80px"></label>
+                <div class="hint">Se usi log(x), imposta x&gt;0</div>
+              </div>
+              <div>
+                <label>Punti: <input id="npoints" type="number" value="800" style="width:100px"></label>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div class="two-col">
+              <div><label>a: <input id="pa" type="range" min="-5" max="5" step="0.1" value="1"></label></div>
+              <div><label>b: <input id="pb" type="range" min="-5" max="5" step="0.1" value="1"></label></div>
+            </div>
+            <div class="hint">Viene disegnata \(y=a\,f(bx)\)</div>
+            <div style="margin-top:10px;display:flex;gap:10px">
+              <button class="btn" id="plotBtn">Disegna</button>
+              <button class="btn-outline" id="zerosBtn">Trova zeri (stima)</button>
+              <button class="btn-outline" id="derivBtn">Mostra pendenza locale</button>
+            </div>
+          </div>
+          <div><div id="plot" style="height:420px"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TRASFORMAZIONI -->
+    <div class="grid" id="tab-trasformazioni" style="display:none">
+      <section class="card">
+        <h2>Trasformazioni sul grafico</h2>
+        <p>Da \(y=f(x)\) a: <code>+k, -h, a·, f(bx)</code>, simmetrie.</p>
+        <div id="transformPlot" style="height:380px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <label>f(x)=<input id="tf" type="text" value="x^2" style="width:180px"></label>
+          <label>a=<input id="ta" type="number" value="1" step="0.1" style="width:90px"></label>
+          <label>b=<input id="tb" type="number" value="1" step="0.1" style="width:90px"></label>
+          <label>h=<input id="th" type="number" value="0" step="0.1" style="width:90px"></label>
+          <label>k=<input id="tk" type="number" value="0" step="0.1" style="width:90px"></label>
+          <button class="btn" id="tApply">Applica</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- COMPOSIZIONE & INVERSA -->
+    <div class="grid" id="tab-comp-inv" style="display:none">
+      <section class="card">
+        <h2>Composizione & Inversa</h2>
+        <div class="two-col">
+          <div>
+            <h3>Composizione</h3>
+            <p>\((g\circ f)(x)=g(f(x))\). Attenzione ai domini.</p>
+            <p><em>Esempio</em>: \(f(x)=2x+3\), \(g(x)=x^2\) ⇒ \((g\circ f)(x)=(2x+3)^2\).</p>
+          </div>
+          <div>
+            <h3>Inversa</h3>
+            <p>\(f^{-1}\) esiste se \(f\) è biunivoca. Si trova scambiando x e y e risolvendo per y.</p>
+            <p><em>Esempio</em>: \(y=3x-5\) ⇒ \(x=3y-5\) ⇒ \(y=\tfrac{x+5}{3}\).</p>
+          </div>
+        </div>
+        <div id="invPlot" style="height:360px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <label>f(x)=<input id="if" type="text" value="2*x+3" style="width:180px"></label>
+          <button class="btn" id="iApply">Disegna f, y=x e (stima) f^{-1}</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- PROPRIETÀ -->
+    <div class="grid" id="tab-proprieta" style="display:none">
+      <section class="card">
+        <h2>Proprietà chiave</h2>
+        <ul>
+          <li><strong>Dominio</strong>: attenzione a denominatori, radici pari, log.</li>
+          <li><strong>Pari/Dispari</strong>: \(f(-x)=f(x)\) (pari), \(f(-x)=-f(x)\) (dispari).</li>
+          <li><strong>Monotonia</strong> e <strong>Estremi</strong> via pendenza (derivata).</li>
+          <li><strong>Continuità</strong> e tipi di discontinuità.</li>
+        </ul>
+        <div class="hr"></div>
+        <h3>Strumento dominio</h3>
+        <div class="two-col">
+          <div>
+            <label>f(x)=<input id="df" type="text" value="(x^2-1)/(x-1)" style="width:220px"></label>
+            <button class="btn" id="dCheck">Analizza dominio</button>
+            <p id="dOut" class="hint"></p>
+          </div>
+          <div id="dPlot" style="height:280px"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- APPLICAZIONI AGRARIE -->
+    <div class="grid" id="tab-applicazioni" style="display:none">
+      <section class="card">
+        <h2>Applicazioni in ambito agrario</h2>
+        <div class="two-col">
+          <div>
+            <h3>Crescita di una popolazione</h3>
+            <p>\(P(t)=P_0 e^{kt}\) o logistica \(P(t)=\frac{L}{1+Ae^{-kt}}\).</p>
+            <h3>Degrado di pesticidi</h3>
+            <p>\(C(t)=C_0 e^{-\lambda t}\); emivita \(T_{1/2}=\ln 2/\lambda\).</p>
+            <h3>Resa vs fertilizzante</h3>
+            <p>\(Y(F)=\frac{aF}{b+F}\) (saturazione, rendimenti decrescenti).</p>
+          </div>
+          <div id="agriPlot" style="height:380px"></div>
+        </div>
+        <div class="hint">Usa i cursori per esplorare gli effetti dei parametri sui modelli.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <label>k=<input id="agk" type="range" min="-1" max="1" value="0.3" step="0.01"></label>
+          <label>λ=<input id="agl" type="range" min="0.01" max="1" value="0.2" step="0.01"></label>
+          <label>a=<input id="aga" type="range" min="0.1" max="5" value="2" step="0.1"></label>
+          <label>b=<input id="agb" type="range" min="0.1" max="5" value="1" step="0.1"></label>
+        </div>
+      </section>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="grid" id="tab-quiz" style="display:none">
+      <section class="card">
+        <h2>Esercizi & Quiz con soluzione a richiesta</h2>
+        <div class="quiz" id="quizBox">
+          <div class="q"><div class="q-head"><div><strong>Q1</strong> · Dominio e zeri di \(\dfrac{x^2-1}{x-1}\).</div><button class="btn-outline reveal">Mostra soluzione</button></div><div class="ans">Semplificando formalmente ottieni \(x+1\), ma \(x\neq1\) (buco). Dominio: \(\mathbb{R}\\\{1\}\). Zeri: \(x=\pm1\), ma \(x=1\) escluso ⇒ solo \(x=-1\).</div></div>
+          <div class="q"><div class="q-head"><div><strong>Q2</strong> · Per quali valori di a la retta \(y=ax+2\) è crescente? Intercetta y?</div><button class="btn-outline reveal">Mostra soluzione</button></div><div class="ans">Crescente ⇔ \(a>0\). Intercetta y: \(2\).</div></div>
+          <div class="q"><div class="q-head"><div><strong>Q3</strong> · Inversa di \(\tfrac{x-4}{3}\) e verifica.</div><button class="btn-outline reveal">Mostra soluzione</button></div><div class="ans">\(f^{-1}(x)=3x+4\). Verifica: \(f(3x+4)=x\).</div></div>
+          <div class="q"><div class="q-head"><div><strong>Q4</strong> · Dominio di \(\log(x-1)\).</div><button class="btn-outline reveal">Mostra soluzione</button></div><div class="ans">\(x>1\).</div></div>
+          <div class="q"><div class="q-head"><div><strong>Q5</strong> · \(h(x)=x^3\) è pari/dispari?</div><button class="btn-outline reveal">Mostra soluzione</button></div><div class="ans">Dispari: \(h(-x)=-h(x)\).</div></div>
+        </div>
+      </section>
+      <section class="card"><h2>Esercizi aggiuntivi (classe quinta)</h2><ol><li>Monotonia/estremi di \(x^3-3x\).</li><li>Risolvi \(2^x=5\) con log.</li><li>\((g\circ f)(x)\) con \(f(x)=\sqrt{x+1}\), \(g(x)=\ln x\) e dominio.</li><li>Approssima \(f'(1)\) per \(f(x)=\sin x\) (passo 0,001).</li></ol></section>
+    </div>
+
+    <!-- RISORSE -->
+    <div class="grid" id="tab-risorse" style="display:none">
+      <section class="card">
+        <h2>Risorse consigliate</h2>
+        <ul>
+          <li><a target="_blank" href="https://www.desmos.com/calculator?lang=it">Desmos – Calcolatrice grafica</a></li>
+          <li><a target="_blank" href="https://it.khanacademy.org/math">Khan Academy (IT)</a></li>
+          <li><a target="_blank" href="https://www.youtube.com/@3blue1brown">3Blue1Brown (EN)</a></li>
+          <li><a target="_blank" href="https://www.wolframalpha.com/">WolframAlpha</a></li>
+          <li><a target="_blank" href="https://www.geogebra.org/graphing">GeoGebra – Grafico</a></li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- GLOSSARIO / NOTE -->
+    <div class="grid" id="tab-glossario" style="display:none"><section class="card"><h2>Glossario essenziale</h2><ul><li><strong>Dominio</strong>: valori ammessi per x.</li><li><strong>Codominio</strong>: insieme dei possibili valori y dichiarati.</li><li><strong>Immagine</strong>: valori effettivamente assunti.</li><li><strong>Zero</strong>: \(f(x)=0\).</li><li><strong>Intercetta</strong>: punto in cui il grafico taglia un asse.</li><li><strong>Asintoto</strong>: retta a cui il grafico si avvicina.</li></ul></section></div>
+    <div class="grid" id="tab-note" style="display:none"><section class="card"><h2>Note per DSA/BES</h2><ul><li>Attiva <em>Alta leggibilità</em> per spaziature aumentate.</li><li>Parti dal grafico e poi generalizza.</li><li>Esempi concreti (sezione Applicazioni) prima dell'astrazione.</li><li>Sequenza: definizione → esempio → controesempio → esercizio guidato.</li></ul></section></div>
+
+    <div class="footer">© 2025 – Toolkit Funzioni per Quarte/Quinte • Modalità dark ottimizzata per proiezione in classe</div>
+  </main>
+</div>
+
+<script>
+// ——— TAB NAVIGATION (solo bottoni con data-tab) ———
+const tabButtons=[...document.querySelectorAll('.nav button[data-tab]')];
+const tabs={
+  intro:document.getElementById('tab-intro'),
+  tipi:document.getElementById('tab-tipi'),
+  grafico:document.getElementById('tab-grafico'),
+  trasformazioni:document.getElementById('tab-trasformazioni'),
+  'comp-inv':document.getElementById('tab-comp-inv'),
+  proprieta:document.getElementById('tab-proprieta'),
+  applicazioni:document.getElementById('tab-applicazioni'),
+  quiz:document.getElementById('tab-quiz'),
+  risorse:document.getElementById('tab-risorse'),
+  glossario:document.getElementById('tab-glossario'),
+  note:document.getElementById('tab-note')
+};
+function showTab(id){
+  tabButtons.forEach(x=>x.classList.remove('active'));
+  const btn=tabButtons.find(b=>b.dataset.tab===id); if(btn) btn.classList.add('active');
+  Object.values(tabs).forEach(t=>t.style.display='none');
+  if(tabs[id]) tabs[id].style.display='grid';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+tabButtons.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+// ——— HOME BUTTON ———
+document.getElementById('homeBtn').addEventListener('click',()=>showTab('intro'));
+
+// ——— UI toggles ———
+const fontRange=document.getElementById('fontRange');
+fontRange.addEventListener('input',()=>{document.documentElement.style.fontSize=fontRange.value+'px'});
+const readSwitch=document.getElementById('readSwitch');
+readSwitch.addEventListener('click',()=>{readSwitch.classList.toggle('on');const on=readSwitch.classList.contains('on');document.body.style.letterSpacing= on?'.02em':'0';document.body.style.lineHeight= on? '1.7': '1.5';});
+document.getElementById('themeBtn').addEventListener('click',()=>{const btn=event.target;if(btn.textContent==='Dark'){btn.textContent='Light';document.body.style.background='linear-gradient(180deg,#f6f9ff,#e9f1ff)';document.body.style.color='#0c1530'}else{btn.textContent='Dark';document.body.style.background='linear-gradient(180deg,#0b1220,#0e1627)';document.body.style.color='var(--text)'}});
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+
+// ——— Vertical line test demo ———
+(function(){const div=document.getElementById('verticalTest');const x=math.range(-3,3,0.01).toArray();const y1=x.map(t=> Math.sin(2*t)+0.3*Math.sin(6*t));const y2=x.map(t=> (t*t)/3 - 1.5);Plotly.newPlot(div,[{x,y:y1,type:'scatter',mode:'lines',name:'Non funzione',line:{width:2}},{x,y:y2,type:'scatter',mode:'lines',name:'Funzione',line:{width:2}}],{margin:{t:10,r:10,l:30,b:30},paper_bgcolor:'transparent',plot_bgcolor:'transparent',legend:{orientation:'h'}},{displayModeBar:false});})();
+
+// ——— Plotter ———
+const scope={};
+function evalFx(fn,x){try{return math.evaluate(fn,{x,...scope});}catch(e){return NaN;}}
+function plotFunction(){const fn=document.getElementById('fxInput').value;const a=parseFloat(document.getElementById('pa').value);const b=parseFloat(document.getElementById('pb').value);const xmin=parseFloat(document.getElementById('xmin').value);const xmax=parseFloat(document.getElementById('xmax').value);const n=parseInt(document.getElementById('npoints').value);const xs=[],ys=[];for(let i=0;i<n;i++){const x=xmin+(xmax-xmin)*i/(n-1);const y=a*evalFx(fn,b*x);xs.push(x);ys.push(Number.isFinite(y)?y:null);}Plotly.newPlot('plot',[{x:xs,y:ys,type:'scatter',mode:'lines',name:'y=a f(bx)'}],{margin:{t:10,r:10,l:30,b:30},paper_bgcolor:'transparent',plot_bgcolor:'transparent',xaxis:{zeroline:true,zerolinewidth:1},yaxis:{zeroline:true,zerolinewidth:1}},{displayModeBar:false});}
+
+document.getElementById('plotBtn').addEventListener('click',plotFunction);
+[...document.querySelectorAll('[data-sample]')].forEach(b=>b.onclick=()=>{document.getElementById('fxInput').value=b.dataset.sample;plotFunction();});
+
+function estimateZeros(){const fn=document.getElementById('fxInput').value;const a=parseFloat(document.getElementById('pa').value);const b=parseFloat(document.getElementById('pb').value);const xmin=parseFloat(document.getElementById('xmin').value);const xmax=parseFloat(document.getElementById('xmax').value);const n=1200;let prev=null,px=null;const zeros=[];for(let i=0;i<n;i++){const x=xmin+(xmax-xmin)*i/(n-1);const y=a*evalFx(fn,b*x);if(Number.isFinite(y)){if(prev!==null&&y===0)zeros.push(x);if(prev!==null&&px!==null&&((prev>0&&y<0)||(prev<0&&y>0))){let L=px,R=x;for(let k=0;k<25;k++){const M=(L+R)/2;const ym=a*evalFx(fn,b*M);if(!Number.isFinite(ym))break;if((prev>0&&ym<0)||(prev<0&&ym>0)){R=M;}else{L=M;prev=ym;}}zeros.push((L+R)/2);}prev=y;px=x;}else{prev=null;px=null;}}alert('Zeri stimati: '+(zeros.map(z=>z.toFixed(4)).join(', ')||'nessuno'));}
+
+document.getElementById('zerosBtn').addEventListener('click',estimateZeros);
+
+function toggleDerivative(){const fn=document.getElementById('fxInput').value;const a=parseFloat(document.getElementById('pa').value);const b=parseFloat(document.getElementById('pb').value);const xmin=parseFloat(document.getElementById('xmin').value);const xmax=parseFloat(document.getElementById('xmax').value);const n=500;const xs=[],ys=[],ds=[];const h=1e-3;for(let i=0;i<n;i++){const x=xmin+(xmax-xmin)*i/(n-1);const y=a*evalFx(fn,b*x);const yp=a*evalFx(fn,b*(x+h));const d=(yp-y)/h;if(Number.isFinite(y)&&Number.isFinite(d)){xs.push(x);ys.push(y);ds.push(d);}}Plotly.newPlot('plot',[{x:xs,y:ys,type:'scatter',mode:'lines',name:'f'},{x:xs,y:ds,type:'scatter',mode:'lines',name:"f' (stima)",line:{dash:'dot'}}],{margin:{t:10,r:10,l:30,b:30},paper_bgcolor:'transparent',plot_bgcolor:'transparent'},{displayModeBar:false});}
+
+document.getElementById('derivBtn').addEventListener('click',toggleDerivative);
+
+// ——— Trasformazioni ———
+function applyTransform(){const fn=document.getElementById('tf').value;const a=parseFloat(document.getElementById('ta').value);const b=parseFloat(document.getElementById('tb').value);const h=parseFloat(document.getElementById('th').value);const k=parseFloat(document.getElementById('tk').value);const xmin=-8,xmax=8,n=800;const xs=[],y0=[],yT=[];for(let i=0;i<n;i++){const x=xmin+(xmax-xmin)*i/(n-1);const base=evalFx(fn,x);const trans=a*evalFx(fn,b*(x-h))+k;y0.push(Number.isFinite(base)?base:null);yT.push(Number.isFinite(trans)?trans:null);xs.push(x);}Plotly.newPlot('transformPlot',[{x:xs,y:y0,type:'scatter',mode:'lines',name:'f(x)'},{x:xs,y:yT,type:'scatter',mode:'lines',name:'Trasformata'}],{margin:{t:10,r:10,l:30,b:30},paper_bgcolor:'transparent',plot_bgcolor:'transparent',legend:{orientation:'h'}},{displayModeBar:false});}
+
+document.getElementById('tApply').addEventListener('click',applyTransform);applyTransform();
+
+// ——— Inversa (stima grafica) ———
+function drawInverse(){const fn=document.getElementById('if').value;const xmin=-6,xmax=6,n=800;const xs=[],ys=[],invx=[],invy=[];for(let i=0;i<n;i++){const x=xmin+(xmax-xmin)*i/(n-1);const y=evalFx(fn,x);xs.push(x);ys.push(Number.isFinite(y)?y:null);if(Number.isFinite(y)){invx.push(y);invy.push(x);}}Plotly.newPlot('invPlot',[{x:xs,y:ys,type:'scatter',mode:'lines',name:'f(x)'},{x:[xmin,xmax],y:[xmin,xmax],type:'scatter',mode:'lines',name:'y=x',line:{dash:'dot'}},{x:invx,y:invy,type:'scatter',mode:'lines',name:'(stima) f^{-1}'}],{margin:{t:10,r:10,l:30,b:30},paper_bgcolor:'transparent',plot_bgcolor:'transparent',legend:{orientation:'h'}},{displayModeBar:false});}
+
+document.getElementById('iApply').addEventListener('click',drawInverse);drawInverse();
+
+// ——— Dominio helper ———
+function analyzeDomain(){const fn=document.getElementById('df').value;const notes=[];if(/\/(\s*\()/ .test(fn) || /\(.*\)\s*\//.test(fn) || /(x-1)/.test(fn)) {notes.push('Attenzione ai denominatori: vieta gli zeri.');}
+  if(/log\(/.test(fn)) notes.push('Per log(x): argomento > 0.');
+  if(/sqrt\(/.test(fn)) notes.push('Per sqrt(x): radicando ≥ 0.');
+  document.getElementById('dOut').textContent=notes.join(' ');
+  const xmin=-6,xmax=6,n=800;const xs=[],ys=[];for(let i=0;i<n;i++){const x=xmin+(xmax-xmin)*i/(n-1);const y=evalFx(fn,x);xs.push(x);ys.push(Number.isFinite(y)?y:null);}Plotly.newPlot('dPlot',[{x:xs,y:ys,type:'scatter',mode:'lines',name:'f(x)'}],{margin:{t:10,r:10,l:30,b:30},paper_bgcolor:'transparent',plot_bgcolor:'transparent'},{displayModeBar:false});}
+
+document.getElementById('dCheck').addEventListener('click',analyzeDomain);
+
+// ——— Applicazioni agrarie plots ———
+function drawAgri(){const k=parseFloat(document.getElementById('agk').value);const l=parseFloat(document.getElementById('agl').value);const a=parseFloat(document.getElementById('aga').value);const b=parseFloat(document.getElementById('agb').value);const t=math.range(0,20,0.05).toArray();const P0=10,L=100,A=9;const growth=t.map(tt=> P0*Math.exp(k*tt));const logistic=t.map(tt=> L/(1+A*Math.exp(-k*tt)) );const decay=t.map(tt=> 50*Math.exp(-l*tt));const F=math.range(0,10,0.05).toArray();const yieldF=F.map(x=> (a*x)/(b+x));Plotly.newPlot('agriPlot',[{x:t,y:growth,type:'scatter',mode:'lines',name:'Crescita e^{kt}'},{x:t,y:logistic,type:'scatter',mode:'lines',name:'Logistica'},{x:t,y:decay,type:'scatter',mode:'lines',name:'Decadimento e^{-λt}'},{x:F,y:yieldF,type:'scatter',mode:'lines',name:'Resa vs F'}],{margin:{t:10,r:10,l:30,b:30},paper_bgcolor:'transparent',plot_bgcolor:'transparent',legend:{orientation:'h'}},{displayModeBar:false});}
+['agk','agl','aga','agb'].forEach(id=> document.getElementById(id).addEventListener('input',drawAgri));drawAgri();
+
+// ——— Quiz reveal ———
+[...document.querySelectorAll('.reveal')].forEach(btn=>btn.addEventListener('click',()=>{const q=btn.closest('.q');q.classList.toggle('show');btn.textContent=q.classList.contains('show')?'Nascondi soluzione':'Mostra soluzione';if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise();}}));
+
+// ——— Chips Tipi ———
+[...document.querySelectorAll('.chip-btn')].forEach(function(btn){btn.addEventListener('click',function(){const fn=btn.getAttribute('data-fn');showTab('grafico');document.getElementById('fxInput').value=fn;if(fn.indexOf('log(')>-1){document.getElementById('xmin').value=0.1;document.getElementById('xmax').value=10;}else{document.getElementById('xmin').value=-10;document.getElementById('xmax').value=10;}plotFunction();if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise();}})});
+
+// ——— Init ———
+plotFunction();
+if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise();}
+</script>
+</body>
+</html>
